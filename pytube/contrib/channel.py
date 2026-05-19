@@ -45,7 +45,7 @@ class Channel(Playlist):
 
         :rtype: str
         """
-        return self.initial_data['metadata']['channelMetadataRenderer']['title']
+        pass
 
     @property
     def channel_id(self):
@@ -55,7 +55,7 @@ class Channel(Playlist):
 
         :rtype: str
         """
-        return self.initial_data['metadata']['channelMetadataRenderer']['externalId']
+        pass
 
     @property
     def vanity_url(self):
@@ -65,7 +65,7 @@ class Channel(Playlist):
 
         :rtype: str
         """
-        return self.initial_data['metadata']['channelMetadataRenderer'].get('vanityChannelUrl', None)  # noqa:E501
+        pass
 
     @property
     def html(self):
@@ -73,10 +73,7 @@ class Channel(Playlist):
 
         :rtype: str
         """
-        if self._html:
-            return self._html
-        self._html = request.get(self.videos_url)
-        return self._html
+        pass
 
     @property
     def playlists_html(self):
@@ -86,11 +83,7 @@ class Channel(Playlist):
 
         :rtype: str
         """
-        if self._playlists_html:
-            return self._playlists_html
-        else:
-            self._playlists_html = request.get(self.playlists_url)
-            return self._playlists_html
+        pass
 
     @property
     def community_html(self):
@@ -100,11 +93,7 @@ class Channel(Playlist):
 
         :rtype: str
         """
-        if self._community_html:
-            return self._community_html
-        else:
-            self._community_html = request.get(self.community_url)
-            return self._community_html
+        pass
 
     @property
     def featured_channels_html(self):
@@ -114,11 +103,7 @@ class Channel(Playlist):
 
         :rtype: str
         """
-        if self._featured_channels_html:
-            return self._featured_channels_html
-        else:
-            self._featured_channels_html = request.get(self.featured_channels_url)
-            return self._featured_channels_html
+        pass
 
     @property
     def about_html(self):
@@ -128,11 +113,7 @@ class Channel(Playlist):
 
         :rtype: str
         """
-        if self._about_html:
-            return self._about_html
-        else:
-            self._about_html = request.get(self.about_url)
-            return self._about_html
+        pass
 
     @staticmethod
     def _extract_videos(raw_json: str) -> Tuple[List[str], Optional[str]]:
@@ -144,58 +125,4 @@ class Channel(Playlist):
         :returns: Tuple containing a list of up to 100 video watch ids and
             a continuation token, if more videos are available
         """
-        initial_data = json.loads(raw_json)
-        # this is the json tree structure, if the json was extracted from
-        # html
-        try:
-            videos = initial_data["contents"][
-                "twoColumnBrowseResultsRenderer"][
-                "tabs"][1]["tabRenderer"]["content"][
-                "sectionListRenderer"]["contents"][0][
-                "itemSectionRenderer"]["contents"][0][
-                "gridRenderer"]["items"]
-        except (KeyError, IndexError, TypeError):
-            try:
-                # this is the json tree structure, if the json was directly sent
-                # by the server in a continuation response
-                important_content = initial_data[1]['response']['onResponseReceivedActions'][
-                    0
-                ]['appendContinuationItemsAction']['continuationItems']
-                videos = important_content
-            except (KeyError, IndexError, TypeError):
-                try:
-                    # this is the json tree structure, if the json was directly sent
-                    # by the server in a continuation response
-                    # no longer a list and no longer has the "response" key
-                    important_content = initial_data['onResponseReceivedActions'][0][
-                        'appendContinuationItemsAction']['continuationItems']
-                    videos = important_content
-                except (KeyError, IndexError, TypeError) as p:
-                    logger.info(p)
-                    return [], None
-
-        try:
-            continuation = videos[-1]['continuationItemRenderer'][
-                'continuationEndpoint'
-            ]['continuationCommand']['token']
-            videos = videos[:-1]
-        except (KeyError, IndexError):
-            # if there is an error, no continuation is available
-            continuation = None
-
-        # remove duplicates
-        return (
-            uniqueify(
-                list(
-                    # only extract the video ids from the video data
-                    map(
-                        lambda x: (
-                            f"/watch?v="
-                            f"{x['gridVideoRenderer']['videoId']}"
-                        ),
-                        videos
-                    )
-                ),
-            ),
-            continuation,
-        )
+        pass

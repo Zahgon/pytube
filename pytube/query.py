@@ -121,67 +121,8 @@ class StreamQuery(Sequence):
             list or None
 
         """
-        filters = []
-        if res or resolution:
-            if isinstance(res, str) or isinstance(resolution, str):
-                filters.append(lambda s: s.resolution == (res or resolution))
-            elif isinstance(res, list) or isinstance(resolution, list):
-                filters.append(lambda s: s.resolution in (res or resolution))
+        pass
 
-        if fps:
-            filters.append(lambda s: s.fps == fps)
-
-        if mime_type:
-            filters.append(lambda s: s.mime_type == mime_type)
-
-        if type:
-            filters.append(lambda s: s.type == type)
-
-        if subtype or file_extension:
-            filters.append(lambda s: s.subtype == (subtype or file_extension))
-
-        if abr or bitrate:
-            filters.append(lambda s: s.abr == (abr or bitrate))
-
-        if video_codec:
-            filters.append(lambda s: s.video_codec == video_codec)
-
-        if audio_codec:
-            filters.append(lambda s: s.audio_codec == audio_codec)
-
-        if only_audio:
-            filters.append(
-                lambda s: (
-                    s.includes_audio_track and not s.includes_video_track
-                ),
-            )
-
-        if only_video:
-            filters.append(
-                lambda s: (
-                    s.includes_video_track and not s.includes_audio_track
-                ),
-            )
-
-        if progressive:
-            filters.append(lambda s: s.is_progressive)
-
-        if adaptive:
-            filters.append(lambda s: s.is_adaptive)
-
-        if custom_filter_functions:
-            filters.extend(custom_filter_functions)
-
-        if is_dash is not None:
-            filters.append(lambda s: s.is_dash == is_dash)
-
-        return self._filter(filters)
-
-    def _filter(self, filters: List[Callable]) -> "StreamQuery":
-        fmt_streams = self.fmt_streams
-        for filter_lambda in filters:
-            fmt_streams = filter(filter_lambda, fmt_streams)
-        return StreamQuery(list(fmt_streams))
 
     def order_by(self, attribute_name: str) -> "StreamQuery":
         """Apply a sort order. Filters out stream the do not have the attribute.
@@ -224,7 +165,7 @@ class StreamQuery(Sequence):
         :rtype: :class:`StreamQuery <StreamQuery>`
 
         """
-        return StreamQuery(self.fmt_streams[::-1])
+        pass
 
     def asc(self) -> "StreamQuery":
         """Sort streams in ascending order.
@@ -232,7 +173,7 @@ class StreamQuery(Sequence):
         :rtype: :class:`StreamQuery <StreamQuery>`
 
         """
-        return self
+        pass
 
     def get_by_itag(self, itag: int) -> Optional[Stream]:
         """Get the corresponding :class:`Stream <Stream>` for a given itag.
@@ -273,11 +214,7 @@ class StreamQuery(Sequence):
             not found.
 
         """
-        return (
-            self.filter(progressive=True, subtype="mp4")
-            .order_by("resolution")
-            .first()
-        )
+        pass
 
     def get_highest_resolution(self) -> Optional[Stream]:
         """Get highest resolution stream that is a progressive video.
@@ -313,7 +250,7 @@ class StreamQuery(Sequence):
         :rtype: :class:`StreamQuery <StreamQuery>`
         :returns: A StreamQuery object with otf filtered streams
         """
-        return self._filter([lambda s: s.is_otf == is_otf])
+        pass
 
     def first(self) -> Optional[Stream]:
         """Get the first :class:`Stream <Stream>` in the results.
@@ -349,10 +286,7 @@ class StreamQuery(Sequence):
 
         :rtype: int
         """
-        if value:
-            return self.fmt_streams.count(value)
-
-        return len(self)
+        pass
 
     @deprecated("This object can be treated as a list, all() is useless")
     def all(self) -> List[Stream]:  # pragma: no cover
@@ -361,7 +295,7 @@ class StreamQuery(Sequence):
         :rtype: list
 
         """
-        return self.fmt_streams
+        pass
 
     def __getitem__(self, i: Union[slice, int]):
         return self.fmt_streams[i]
@@ -400,7 +334,7 @@ class CaptionQuery(Mapping):
             The :class:`Caption <Caption>` matching the given ``lang_code`` or
             None if it does not exist.
         """
-        return self.lang_code_index.get(lang_code)
+        pass
 
     @deprecated("This object can be treated as a dictionary")
     def all(self) -> List[Caption]:  # pragma: no cover
@@ -409,7 +343,7 @@ class CaptionQuery(Mapping):
         :rtype: list
 
         """
-        return list(self.lang_code_index.values())
+        pass
 
     def __getitem__(self, i: str):
         return self.lang_code_index[i]

@@ -25,14 +25,7 @@ def publish_date(watch_html: str):
     :returns:
         Publish date of the video.
     """
-    try:
-        result = regex_search(
-            r"(?<=itemprop=\"datePublished\" content=\")\d{4}-\d{2}-\d{2}",
-            watch_html, group=0
-        )
-    except RegexMatchError:
-        return None
-    return datetime.strptime(result, '%Y-%m-%d')
+    pass
 
 
 def recording_available(watch_html):
@@ -44,13 +37,7 @@ def recording_available(watch_html):
     :returns:
         Whether or not the content is private.
     """
-    unavailable_strings = [
-        'This live stream recording is not available.'
-    ]
-    for string in unavailable_strings:
-        if string in watch_html:
-            return False
-    return True
+    pass
 
 
 def is_private(watch_html):
@@ -62,15 +49,7 @@ def is_private(watch_html):
     :returns:
         Whether or not the content is private.
     """
-    private_strings = [
-        "This is a private video. Please sign in to verify that you may see it.",
-        "\"simpleText\":\"Private video\"",
-        "This video is private."
-    ]
-    for string in private_strings:
-        if string in watch_html:
-            return True
-    return False
+    pass
 
 
 def is_age_restricted(watch_html: str) -> bool:
@@ -82,11 +61,7 @@ def is_age_restricted(watch_html: str) -> bool:
     :returns:
         Whether or not the content is age restricted.
     """
-    try:
-        regex_search(r"og:restrictions:age", watch_html, group=0)
-    except RegexMatchError:
-        return False
-    return True
+    pass
 
 
 def playability_status(watch_html: str) -> (str, str):
@@ -103,16 +78,7 @@ def playability_status(watch_html: str) -> (str, str):
     :returns:
         Playability status and reason of the video.
     """
-    player_response = initial_player_response(watch_html)
-    status_dict = player_response.get('playabilityStatus', {})
-    if 'liveStreamability' in status_dict:
-        return 'LIVE_STREAM', 'Video is a live stream.'
-    if 'status' in status_dict:
-        if 'reason' in status_dict:
-            return status_dict['status'], [status_dict['reason']]
-        if 'messages' in status_dict:
-            return status_dict['status'], status_dict['messages']
-    return None, [None]
+    pass
 
 
 def video_id(url: str) -> str:
@@ -130,7 +96,7 @@ def video_id(url: str) -> str:
     :returns:
         YouTube video id.
     """
-    return regex_search(r"(?:v=|\/)([0-9A-Za-z_-]{11}).*", url, group=1)
+    pass
 
 
 def playlist_id(url: str) -> str:
@@ -147,8 +113,7 @@ def playlist_id(url: str) -> str:
     :returns:
         YouTube playlist id.
     """
-    parsed = urllib.parse.urlparse(url)
-    return parse_qs(parsed.query)['list'][0]
+    pass
 
 
 def channel_name(url: str) -> str:
@@ -167,24 +132,7 @@ def channel_name(url: str) -> str:
     :returns:
         YouTube channel name.
     """
-    patterns = [
-        r"(?:\/(c)\/([%\d\w_\-]+)(\/.*)?)",
-        r"(?:\/(channel)\/([%\w\d_\-]+)(\/.*)?)",
-        r"(?:\/(u)\/([%\d\w_\-]+)(\/.*)?)",
-        r"(?:\/(user)\/([%\w\d_\-]+)(\/.*)?)"
-    ]
-    for pattern in patterns:
-        regex = re.compile(pattern)
-        function_match = regex.search(url)
-        if function_match:
-            logger.debug("finished regex search, matched: %s", pattern)
-            uri_style = function_match.group(1)
-            uri_identifier = function_match.group(2)
-            return f'/{uri_style}/{uri_identifier}'
-
-    raise RegexMatchError(
-        caller="channel_name", pattern="patterns"
-    )
+    pass
 
 
 def video_info_url(video_id: str, watch_url: str) -> str:
@@ -199,18 +147,7 @@ def video_info_url(video_id: str, watch_url: str) -> str:
         :samp:`https://youtube.com/get_video_info` with necessary GET
         parameters.
     """
-    params = OrderedDict(
-        [
-            ("video_id", video_id),
-            ("ps", "default"),
-            ("eurl", quote(watch_url)),
-            ("hl", "en_US"),
-            ("html5", "1"),
-            ("c", "TVHTML5"),
-            ("cver", "7.20201028"),
-        ]
-    )
-    return _video_info_url(params)
+    pass
 
 
 def video_info_url_age_restricted(video_id: str, embed_html: str) -> str:
@@ -225,28 +162,9 @@ def video_info_url_age_restricted(video_id: str, embed_html: str) -> str:
         :samp:`https://youtube.com/get_video_info` with necessary GET
         parameters.
     """
-    try:
-        sts = regex_search(r'"sts"\s*:\s*(\d+)', embed_html, group=1)
-    except RegexMatchError:
-        sts = ""
-    # Here we use ``OrderedDict`` so that the output is consistent between
-    # Python 2.7+.
-    eurl = f"https://youtube.googleapis.com/v/{video_id}"
-    params = OrderedDict(
-        [
-            ("video_id", video_id),
-            ("eurl", eurl),
-            ("sts", sts),
-            ("html5", "1"),
-            ("c", "TVHTML5"),
-            ("cver", "7.20201028"),
-        ]
-    )
-    return _video_info_url(params)
+    pass
 
 
-def _video_info_url(params: OrderedDict) -> str:
-    return "https://www.youtube.com/get_video_info?" + urlencode(params)
 
 
 def js_url(html: str) -> str:
@@ -258,11 +176,7 @@ def js_url(html: str) -> str:
     :param str html:
         The html contents of the watch page.
     """
-    try:
-        base_js = get_ytplayer_config(html)['assets']['js']
-    except (KeyError, RegexMatchError):
-        base_js = get_ytplayer_js(html)
-    return "https://youtube.com" + base_js
+    pass
 
 
 def mime_type_codec(mime_type_codec: str) -> Tuple[str, List[str]]:
@@ -283,13 +197,7 @@ def mime_type_codec(mime_type_codec: str) -> Tuple[str, List[str]]:
         The mime type and a list of codecs.
 
     """
-    pattern = r"(\w+\/\w+)\;\scodecs=\"([a-zA-Z-0-9.,\s]*)\""
-    regex = re.compile(pattern)
-    results = regex.search(mime_type_codec)
-    if not results:
-        raise RegexMatchError(caller="mime_type_codec", pattern=pattern)
-    mime_type, codecs = results.groups()
-    return mime_type, [c.strip() for c in codecs.split(",")]
+    pass
 
 
 def get_ytplayer_js(html: str) -> Any:
@@ -301,20 +209,7 @@ def get_ytplayer_js(html: str) -> Any:
     :returns:
         Path to YouTube's base.js file.
     """
-    js_url_patterns = [
-        r"(/s/player/[\w\d]+/[\w\d_/.]+/base\.js)"
-    ]
-    for pattern in js_url_patterns:
-        regex = re.compile(pattern)
-        function_match = regex.search(html)
-        if function_match:
-            logger.debug("finished regex search, matched: %s", pattern)
-            yt_player_js = function_match.group(1)
-            return yt_player_js
-
-    raise RegexMatchError(
-        caller="get_ytplayer_js", pattern="js_url_patterns"
-    )
+    pass
 
 
 def get_ytplayer_config(html: str) -> Any:
@@ -330,37 +225,7 @@ def get_ytplayer_config(html: str) -> Any:
     :returns:
         Substring of the html containing the encoded manifest data.
     """
-    logger.debug("finding initial function name")
-    config_patterns = [
-        r"ytplayer\.config\s*=\s*",
-        r"ytInitialPlayerResponse\s*=\s*"
-    ]
-    for pattern in config_patterns:
-        # Try each pattern consecutively if they don't find a match
-        try:
-            return parse_for_object(html, pattern)
-        except HTMLParseError as e:
-            logger.debug(f'Pattern failed: {pattern}')
-            logger.debug(e)
-            continue
-
-    # setConfig() needs to be handled a little differently.
-    # We want to parse the entire argument to setConfig()
-    #  and use then load that as json to find PLAYER_CONFIG
-    #  inside of it.
-    setconfig_patterns = [
-        r"yt\.setConfig\(.*['\"]PLAYER_CONFIG['\"]:\s*"
-    ]
-    for pattern in setconfig_patterns:
-        # Try each pattern consecutively if they don't find a match
-        try:
-            return parse_for_object(html, pattern)
-        except HTMLParseError:
-            continue
-
-    raise RegexMatchError(
-        caller="get_ytplayer_config", pattern="config_patterns, setconfig_patterns"
-    )
+    pass
 
 
 def get_ytcfg(html: str) -> str:
@@ -375,26 +240,7 @@ def get_ytcfg(html: str) -> str:
     :returns:
         Substring of the html containing the encoded manifest data.
     """
-    ytcfg = {}
-    ytcfg_patterns = [
-        r"ytcfg\s=\s",
-        r"ytcfg\.set\("
-    ]
-    for pattern in ytcfg_patterns:
-        # Try each pattern consecutively and try to build a cohesive object
-        try:
-            found_objects = parse_for_all_objects(html, pattern)
-            for obj in found_objects:
-                ytcfg.update(obj)
-        except HTMLParseError:
-            continue
-
-    if len(ytcfg) > 0:
-        return ytcfg
-
-    raise RegexMatchError(
-        caller="get_ytcfg", pattern="ytcfg_pattenrs"
-    )
+    pass
 
 
 def apply_signature(stream_manifest: Dict, vid_info: Dict, js: str) -> None:
@@ -406,52 +252,7 @@ def apply_signature(stream_manifest: Dict, vid_info: Dict, js: str) -> None:
         The contents of the base.js asset file.
 
     """
-    cipher = Cipher(js=js)
-
-    for i, stream in enumerate(stream_manifest):
-        try:
-            url: str = stream["url"]
-        except KeyError:
-            live_stream = (
-                vid_info.get("playabilityStatus", {},)
-                .get("liveStreamability")
-            )
-            if live_stream:
-                raise LiveStreamError("UNKNOWN")
-        # 403 Forbidden fix.
-        if "signature" in url or (
-            "s" not in stream and ("&sig=" in url or "&lsig=" in url)
-        ):
-            # For certain videos, YouTube will just provide them pre-signed, in
-            # which case there's no real magic to download them and we can skip
-            # the whole signature descrambling entirely.
-            logger.debug("signature found, skip decipher")
-            continue
-
-        signature = cipher.get_signature(ciphered_signature=stream["s"])
-
-        logger.debug(
-            "finished descrambling signature for itag=%s", stream["itag"]
-        )
-        parsed_url = urlparse(url)
-
-        # Convert query params off url to dict
-        query_params = parse_qs(urlparse(url).query)
-        query_params = {
-            k: v[0] for k,v in query_params.items()
-        }
-        query_params['sig'] = signature
-        if 'ratebypass' not in query_params.keys():
-            # Cipher n to get the updated value
-
-            initial_n = list(query_params['n'])
-            new_n = cipher.calculate_n(initial_n)
-            query_params['n'] = new_n
-
-        url = f'{parsed_url.scheme}://{parsed_url.netloc}{parsed_url.path}?{urlencode(query_params)}'  # noqa:E501
-
-        # 403 forbidden fix
-        stream_manifest[i]["url"] = url
+    pass
 
 
 def apply_descrambler(stream_data: Dict) -> None:
@@ -472,27 +273,7 @@ def apply_descrambler(stream_data: Dict) -> None:
     {'foo': [{'bar': '1', 'var': 'test'}, {'em': '5', 't': 'url encoded'}]}
 
     """
-    if 'url' in stream_data:
-        return None
-
-    # Merge formats and adaptiveFormats into a single list
-    formats = []
-    if 'formats' in stream_data.keys():
-        formats.extend(stream_data['formats'])
-    if 'adaptiveFormats' in stream_data.keys():
-        formats.extend(stream_data['adaptiveFormats'])
-
-    # Extract url and s from signatureCiphers as necessary
-    for data in formats:
-        if 'url' not in data:
-            if 'signatureCipher' in data:
-                cipher_url = parse_qs(data['signatureCipher'])
-                data['url'] = cipher_url['url'][0]
-                data['s'] = cipher_url['s'][0]
-        data['is_otf'] = data.get('type') == 'FORMAT_STREAM_TYPE_OTF'
-
-    logger.debug("applying descrambler")
-    return formats
+    pass
 
 
 def initial_data(watch_html: str) -> str:
@@ -504,17 +285,7 @@ def initial_data(watch_html: str) -> str:
     @param watch_html: Html of the watch page
     @return:
     """
-    patterns = [
-        r"window\[['\"]ytInitialData['\"]]\s*=\s*",
-        r"ytInitialData\s*=\s*"
-    ]
-    for pattern in patterns:
-        try:
-            return parse_for_object(watch_html, pattern)
-        except HTMLParseError:
-            pass
-
-    raise RegexMatchError(caller='initial_data', pattern='initial_data_pattern')
+    pass
 
 
 def initial_player_response(watch_html: str) -> str:
@@ -526,20 +297,7 @@ def initial_player_response(watch_html: str) -> str:
     @param watch_html: Html of the watch page
     @return:
     """
-    patterns = [
-        r"window\[['\"]ytInitialPlayerResponse['\"]]\s*=\s*",
-        r"ytInitialPlayerResponse\s*=\s*"
-    ]
-    for pattern in patterns:
-        try:
-            return parse_for_object(watch_html, pattern)
-        except HTMLParseError:
-            pass
-
-    raise RegexMatchError(
-        caller='initial_player_response',
-        pattern='initial_player_response_pattern'
-    )
+    pass
 
 
 def metadata(initial_data) -> Optional[YouTubeMetadata]:
@@ -557,23 +315,4 @@ def metadata(initial_data) -> Optional[YouTubeMetadata]:
 
     :rtype: YouTubeMetadata
     """
-    try:
-        metadata_rows: List = initial_data["contents"]["twoColumnWatchNextResults"][
-            "results"]["results"]["contents"][1]["videoSecondaryInfoRenderer"][
-            "metadataRowContainer"]["metadataRowContainerRenderer"]["rows"]
-    except (KeyError, IndexError):
-        # If there's an exception accessing this data, it probably doesn't exist.
-        return YouTubeMetadata([])
-
-    # Rows appear to only have "metadataRowRenderer" or "metadataRowHeaderRenderer"
-    #  and we only care about the former, so we filter the others
-    metadata_rows = filter(
-        lambda x: "metadataRowRenderer" in x.keys(),
-        metadata_rows
-    )
-
-    # We then access the metadataRowRenderer key in each element
-    #  and build a metadata object from this new list
-    metadata_rows = [x["metadataRowRenderer"] for x in metadata_rows]
-
-    return YouTubeMetadata(metadata_rows)
+    pass

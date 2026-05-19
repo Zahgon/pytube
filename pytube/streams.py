@@ -93,9 +93,7 @@ class Stream:
 
         :rtype: bool
         """
-        # if codecs has two elements (e.g.: ['vp8', 'vorbis']): 2 % 2 = 0
-        # if codecs has one element (e.g.: ['vp8']) 1 % 2 = 1
-        return bool(len(self.codecs) % 2)
+        pass
 
     @property
     def is_progressive(self) -> bool:
@@ -103,7 +101,7 @@ class Stream:
 
         :rtype: bool
         """
-        return not self.is_adaptive
+        pass
 
     @property
     def includes_audio_track(self) -> bool:
@@ -111,7 +109,7 @@ class Stream:
 
         :rtype: bool
         """
-        return self.is_progressive or self.type == "audio"
+        pass
 
     @property
     def includes_video_track(self) -> bool:
@@ -119,7 +117,7 @@ class Stream:
 
         :rtype: bool
         """
-        return self.is_progressive or self.type == "video"
+        pass
 
     def parse_codecs(self) -> Tuple[Optional[str], Optional[str]]:
         """Get the video/audio codecs from list of codecs.
@@ -134,15 +132,7 @@ class Stream:
             A two element tuple with audio and video codecs.
 
         """
-        video = None
-        audio = None
-        if not self.is_adaptive:
-            video, audio = self.codecs
-        elif self.includes_video_track:
-            video = self.codecs[0]
-        elif self.includes_audio_track:
-            audio = self.codecs[0]
-        return video, audio
+        pass
 
     @property
     def filesize(self) -> int:
@@ -152,14 +142,7 @@ class Stream:
         :returns:
             Filesize (in bytes) of the stream.
         """
-        if self._filesize == 0:
-            try:
-                self._filesize = request.filesize(self.url)
-            except HTTPError as e:
-                if e.code != 404:
-                    raise
-                self._filesize = request.seq_filesize(self.url)
-        return self._filesize
+        pass
     
     @property
     def filesize_kb(self) -> float:
@@ -169,14 +152,7 @@ class Stream:
         :returns:
             Rounded filesize (in kilobytes) of the stream.
         """
-        if self._filesize_kb == 0:
-            try:
-                self._filesize_kb = float(ceil(request.filesize(self.url)/1024 * 1000) / 1000)
-            except HTTPError as e:
-                if e.code != 404:
-                    raise
-                self._filesize_kb = float(ceil(request.seq_filesize(self.url)/1024 * 1000) / 1000)
-        return self._filesize_kb
+        pass
     
     @property
     def filesize_mb(self) -> float:
@@ -186,14 +162,7 @@ class Stream:
         :returns:
             Rounded filesize (in megabytes) of the stream.
         """
-        if self._filesize_mb == 0:
-            try:
-                self._filesize_mb = float(ceil(request.filesize(self.url)/1024/1024 * 1000) / 1000)
-            except HTTPError as e:
-                if e.code != 404:
-                    raise
-                self._filesize_mb = float(ceil(request.seq_filesize(self.url)/1024/1024 * 1000) / 1000)
-        return self._filesize_mb
+        pass
 
     @property
     def filesize_gb(self) -> float:
@@ -203,14 +172,7 @@ class Stream:
         :returns:
             Rounded filesize (in gigabytes) of the stream.
         """
-        if self._filesize_gb == 0:
-            try:
-                self._filesize_gb = float(ceil(request.filesize(self.url)/1024/1024/1024 * 1000) / 1000)
-            except HTTPError as e:
-                if e.code != 404:
-                    raise
-                self._filesize_gb = float(ceil(request.seq_filesize(self.url)/1024/1024/1024 * 1000) / 1000)
-        return self._filesize_gb
+        pass
     
     @property
     def title(self) -> str:
@@ -220,7 +182,7 @@ class Stream:
         :returns:
             Youtube video title
         """
-        return self._monostate.title or "Unknown YouTube Video Title"
+        pass
 
     @property
     def filesize_approx(self) -> int:
@@ -231,18 +193,8 @@ class Stream:
         :rtype: int
         :returns: size of video in bytes
         """
-        if self._monostate.duration and self.bitrate:
-            bits_in_byte = 8
-            return int(
-                (self._monostate.duration * self.bitrate) / bits_in_byte
-            )
+        pass
 
-        return self.filesize
-
-    @property
-    def expiration(self) -> datetime:
-        expire = parse_qs(self.url.split("?")[1])["expire"][0]
-        return datetime.utcfromtimestamp(int(expire))
 
     @property
     def default_filename(self) -> str:
@@ -252,8 +204,7 @@ class Stream:
         :returns:
             An os file system compatible filename.
         """
-        filename = safe_filename(self.title)
-        return f"{filename}.{self.subtype}"
+        pass
 
     def download(
         self,
@@ -359,17 +310,7 @@ class Stream:
 
         :rtype: io.BytesIO buffer
         """
-        bytes_remaining = self.filesize
-        logger.info(
-            "downloading (%s total bytes) file to buffer", self.filesize,
-        )
-
-        for chunk in request.stream(self.url):
-            # reduce the (bytes) remainder by the length of the chunk.
-            bytes_remaining -= len(chunk)
-            # send to the on_progress callback.
-            self.on_progress(chunk, buffer, bytes_remaining)
-        self.on_complete(None)
+        pass
 
     def on_progress(
         self, chunk: bytes, file_handler: BinaryIO, bytes_remaining: int

@@ -348,23 +348,17 @@ class InnerTube:
     @property
     def base_url(self):
         """Return the base url endpoint for the innertube API."""
-        return 'https://www.youtube.com/youtubei/v1'
+        pass
 
     @property
     def base_data(self):
         """Return the base json data to transmit to the innertube API."""
-        return {
-            'context': self.context
-        }
+        pass
 
     @property
     def base_params(self):
         """Return the base query parameters to transmit to the innertube API."""
-        return {
-            'key': self.api_key,
-            'contentCheckOk': True,
-            'racyCheckOk': True
-        }
+        pass
 
     def _call_api(self, endpoint, query, data):
         """Make a request to a given endpoint with the provided query parameters and data."""
@@ -440,12 +434,7 @@ class InnerTube:
         :returns:
             Raw player info results.
         """
-        endpoint = f'{self.base_url}/player'
-        query = {
-            'videoId': video_id,
-        }
-        query.update(self.base_params)
-        return self._call_api(endpoint, query, self.base_data)
+        pass
 
     def search(self, search_query, continuation=None):
         """Make a request to the search endpoint.
@@ -480,28 +469,11 @@ class InnerTube:
         :returns:
             Returns information that includes a URL for bypassing certain restrictions.
         """
-        endpoint = f'{self.base_url}/verify_age'
-        data = {
-            'nextEndpoint': {
-                'urlEndpoint': {
-                    'url': f'/watch?v={video_id}'
-                }
-            },
-            'setControvercy': True
-        }
-        data.update(self.base_data)
-        result = self._call_api(endpoint, self.base_params, data)
-        return result
+        pass
 
     def get_transcript(self, video_id):
         """Make a request to the get_transcript endpoint.
 
         This is likely related to captioning for videos, but is currently untested.
         """
-        endpoint = f'{self.base_url}/get_transcript'
-        query = {
-            'videoId': video_id,
-        }
-        query.update(self.base_params)
-        result = self._call_api(endpoint, query, self.base_data)
-        return result
+        pass

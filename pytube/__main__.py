@@ -95,70 +95,16 @@ class YouTube:
         # Compare types and urls, if they're same return true, else return false.
         return type(o) == type(self) and o.watch_url == self.watch_url
 
-    @property
-    def watch_html(self):
-        if self._watch_html:
-            return self._watch_html
-        self._watch_html = request.get(url=self.watch_url)
-        return self._watch_html
 
-    @property
-    def embed_html(self):
-        if self._embed_html:
-            return self._embed_html
-        self._embed_html = request.get(url=self.embed_url)
-        return self._embed_html
 
-    @property
-    def age_restricted(self):
-        if self._age_restricted:
-            return self._age_restricted
-        self._age_restricted = extract.is_age_restricted(self.watch_html)
-        return self._age_restricted
 
-    @property
-    def js_url(self):
-        if self._js_url:
-            return self._js_url
 
-        if self.age_restricted:
-            self._js_url = extract.js_url(self.embed_html)
-        else:
-            self._js_url = extract.js_url(self.watch_html)
 
-        return self._js_url
-
-    @property
-    def js(self):
-        if self._js:
-            return self._js
-
-        # If the js_url doesn't match the cached url, fetch the new js and update
-        #  the cache; otherwise, load the cache.
-        if pytube.__js_url__ != self.js_url:
-            self._js = request.get(self.js_url)
-            pytube.__js__ = self._js
-            pytube.__js_url__ = self.js_url
-        else:
-            self._js = pytube.__js__
-
-        return self._js
-
-    @property
-    def initial_data(self):
-        if self._initial_data:
-            return self._initial_data
-        self._initial_data = extract.initial_data(self.watch_html)
-        return self._initial_data
 
     @property
     def streaming_data(self):
         """Return streamingData from video info."""
-        if 'streamingData' in self.vid_info:
-            return self.vid_info['streamingData']
-        else:
-            self.bypass_age_gate()
-            return self.vid_info['streamingData']
+        pass
 
     @property
     def fmt_streams(self):
@@ -167,39 +113,7 @@ class YouTube:
         If the streams have not been initialized, finds all relevant
         streams and initializes them.
         """
-        self.check_availability()
-        if self._fmt_streams:
-            return self._fmt_streams
-
-        self._fmt_streams = []
-
-        stream_manifest = extract.apply_descrambler(self.streaming_data)
-
-        # If the cached js doesn't work, try fetching a new js file
-        # https://github.com/pytube/pytube/issues/1054
-        try:
-            extract.apply_signature(stream_manifest, self.vid_info, self.js)
-        except exceptions.ExtractError:
-            # To force an update to the js file, we clear the cache and retry
-            self._js = None
-            self._js_url = None
-            pytube.__js__ = None
-            pytube.__js_url__ = None
-            extract.apply_signature(stream_manifest, self.vid_info, self.js)
-
-        # build instances of :class:`Stream <Stream>`
-        # Initialize stream objects
-        for stream in stream_manifest:
-            video = Stream(
-                stream=stream,
-                monostate=self.stream_monostate,
-            )
-            self._fmt_streams.append(video)
-
-        self.stream_monostate.title = self.title
-        self.stream_monostate.duration = self.length
-
-        return self._fmt_streams
+        pass
 
     def check_availability(self):
         """Check whether the video is available.
@@ -207,30 +121,7 @@ class YouTube:
         Raises different exceptions based on why the video is unavailable,
         otherwise does nothing.
         """
-        status, messages = extract.playability_status(self.watch_html)
-
-        for reason in messages:
-            if status == 'UNPLAYABLE':
-                if reason == (
-                    'Join this channel to get access to members-only content '
-                    'like this video, and other exclusive perks.'
-                ):
-                    raise exceptions.MembersOnly(video_id=self.video_id)
-                elif reason == 'This live stream recording is not available.':
-                    raise exceptions.RecordingUnavailable(video_id=self.video_id)
-                else:
-                    raise exceptions.VideoUnavailable(video_id=self.video_id)
-            elif status == 'LOGIN_REQUIRED':
-                if reason == (
-                    'This is a private video. '
-                    'Please sign in to verify that you may see it.'
-                ):
-                    raise exceptions.VideoPrivate(video_id=self.video_id)
-            elif status == 'ERROR':
-                if reason == 'Video unavailable':
-                    raise exceptions.VideoUnavailable(video_id=self.video_id)
-            elif status == 'LIVE_STREAM':
-                raise exceptions.LiveStreamError(video_id=self.video_id)
+        pass
 
     @property
     def vid_info(self):
@@ -238,32 +129,11 @@ class YouTube:
 
         :rtype: Dict[Any, Any]
         """
-        if self._vid_info:
-            return self._vid_info
-
-        innertube = InnerTube(use_oauth=self.use_oauth, allow_cache=self.allow_oauth_cache)
-
-        innertube_response = innertube.player(self.video_id)
-        self._vid_info = innertube_response
-        return self._vid_info
+        pass
 
     def bypass_age_gate(self):
         """Attempt to update the vid_info by bypassing the age gate."""
-        innertube = InnerTube(
-            client='ANDROID_EMBED',
-            use_oauth=self.use_oauth,
-            allow_cache=self.allow_oauth_cache
-        )
-        innertube_response = innertube.player(self.video_id)
-
-        playability_status = innertube_response['playabilityStatus'].get('status', None)
-
-        # If we still can't access the video, raise an exception
-        # (tier 3 age restriction)
-        if playability_status == 'UNPLAYABLE':
-            raise exceptions.AgeRestrictedError(self.video_id)
-
-        self._vid_info = innertube_response
+        pass
 
     @property
     def caption_tracks(self) -> List[pytube.Caption]:
@@ -271,12 +141,7 @@ class YouTube:
 
         :rtype: List[Caption]
         """
-        raw_tracks = (
-            self.vid_info.get("captions", {})
-            .get("playerCaptionsTracklistRenderer", {})
-            .get("captionTracks", [])
-        )
-        return [pytube.Caption(track) for track in raw_tracks]
+        pass
 
     @property
     def captions(self) -> pytube.CaptionQuery:
@@ -292,8 +157,7 @@ class YouTube:
 
         :rtype: :class:`StreamQuery <StreamQuery>`.
         """
-        self.check_availability()
-        return StreamQuery(self.fmt_streams)
+        pass
 
     @property
     def thumbnail_url(self) -> str:
@@ -301,16 +165,7 @@ class YouTube:
 
         :rtype: str
         """
-        thumbnail_details = (
-            self.vid_info.get("videoDetails", {})
-            .get("thumbnail", {})
-            .get("thumbnails")
-        )
-        if thumbnail_details:
-            thumbnail_details = thumbnail_details[-1]  # last item has max size
-            return thumbnail_details["url"]
-
-        return f"https://img.youtube.com/vi/{self.video_id}/maxresdefault.jpg"
+        pass
 
     @property
     def publish_date(self):
@@ -318,15 +173,12 @@ class YouTube:
 
         :rtype: datetime
         """
-        if self._publish_date:
-            return self._publish_date
-        self._publish_date = extract.publish_date(self.watch_html)
-        return self._publish_date
+        pass
 
     @publish_date.setter
     def publish_date(self, value):
         """Sets the publish date."""
-        self._publish_date = value
+        pass
 
     @property
     def title(self) -> str:
@@ -334,28 +186,12 @@ class YouTube:
 
         :rtype: str
         """
-        if self._title:
-            return self._title
-
-        try:
-            self._title = self.vid_info['videoDetails']['title']
-        except KeyError:
-            # Check_availability will raise the correct exception in most cases
-            #  if it doesn't, ask for a report.
-            self.check_availability()
-            raise exceptions.PytubeError(
-                (
-                    f'Exception while accessing title of {self.watch_url}. '
-                    'Please file a bug report at https://github.com/pytube/pytube'
-                )
-            )
-
-        return self._title
+        pass
 
     @title.setter
     def title(self, value):
         """Sets the title value."""
-        self._title = value
+        pass
 
     @property
     def description(self) -> str:
@@ -363,7 +199,7 @@ class YouTube:
 
         :rtype: str
         """
-        return self.vid_info.get("videoDetails", {}).get("shortDescription")
+        pass
 
     @property
     def rating(self) -> float:
@@ -372,7 +208,7 @@ class YouTube:
         :rtype: float
 
         """
-        return self.vid_info.get("videoDetails", {}).get("averageRating")
+        pass
 
     @property
     def length(self) -> int:
@@ -380,7 +216,7 @@ class YouTube:
 
         :rtype: int
         """
-        return int(self.vid_info.get('videoDetails', {}).get('lengthSeconds'))
+        pass
 
     @property
     def views(self) -> int:
@@ -388,24 +224,19 @@ class YouTube:
 
         :rtype: int
         """
-        return int(self.vid_info.get("videoDetails", {}).get("viewCount"))
+        pass
 
     @property
     def author(self) -> str:
         """Get the video author.
         :rtype: str
         """
-        if self._author:
-            return self._author
-        self._author = self.vid_info.get("videoDetails", {}).get(
-            "author", "unknown"
-        )
-        return self._author
+        pass
 
     @author.setter
     def author(self, value):
         """Set the video author."""
-        self._author = value
+        pass
 
     @property
     def keywords(self) -> List[str]:
@@ -413,7 +244,7 @@ class YouTube:
 
         :rtype: List[str]
         """
-        return self.vid_info.get('videoDetails', {}).get('keywords', [])
+        pass
 
     @property
     def channel_id(self) -> str:
@@ -421,7 +252,7 @@ class YouTube:
 
         :rtype: str
         """
-        return self.vid_info.get('videoDetails', {}).get('channelId', None)
+        pass
 
     @property
     def channel_url(self) -> str:
@@ -429,7 +260,7 @@ class YouTube:
 
         :rtype: str
         """
-        return f'https://www.youtube.com/channel/{self.channel_id}'
+        pass
 
     @property
     def metadata(self) -> Optional[YouTubeMetadata]:
@@ -437,11 +268,7 @@ class YouTube:
 
         :rtype: YouTubeMetadata
         """
-        if self._metadata:
-            return self._metadata
-        else:
-            self._metadata = extract.metadata(self.initial_data)
-            return self._metadata
+        pass
 
     def register_on_progress_callback(self, func: Callable[[Any, bytes, int], None]):
         """Register a download progress callback function post initialization.
@@ -464,7 +291,7 @@ class YouTube:
         :rtype: None
 
         """
-        self.stream_monostate.on_complete = func
+        pass
 
     @staticmethod
     def from_id(video_id: str) -> "YouTube":
@@ -476,4 +303,4 @@ class YouTube:
         :rtype: :class:`YouTube <YouTube>`
         
         """
-        return YouTube(f"https://www.youtube.com/watch?v={video_id}")
+        pass

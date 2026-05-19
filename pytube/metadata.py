@@ -39,10 +39,4 @@ class YouTubeMetadata:
     def __str__(self):
         return json.dumps(self._metadata)
 
-    @property
-    def raw_metadata(self) -> Optional[Dict]:
-        return self._raw_metadata
 
-    @property
-    def metadata(self):
-        return self._metadata

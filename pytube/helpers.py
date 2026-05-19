@@ -100,13 +100,7 @@ class DeferredGeneratorList:
 
     def generate_all(self):
         """Generate all items."""
-        while True:
-            try:
-                next_item = next(self.gen)
-            except StopIteration:
-                break
-            else:
-                self._elements.append(next_item)
+        pass
 
 
 def regex_search(pattern: str, string: str, group: int) -> str:
@@ -216,21 +210,6 @@ def deprecated(reason: str) -> Callable:
     when the function is used.
     """
 
-    def decorator(func1):
-        message = "Call to deprecated function {name} ({reason})."
-
-        @functools.wraps(func1)
-        def new_func1(*args, **kwargs):
-            warnings.simplefilter("always", DeprecationWarning)
-            warnings.warn(
-                message.format(name=func1.__name__, reason=reason),
-                category=DeprecationWarning,
-                stacklevel=2,
-            )
-            warnings.simplefilter("default", DeprecationWarning)
-            return func1(*args, **kwargs)
-
-        return new_func1
 
     return decorator
 
@@ -285,16 +264,7 @@ def generate_all_html_json_mocks():
 
     This should automatically output to the test/mocks directory.
     """
-    test_vid_ids = [
-        '2lAe1cqCOXo',
-        '5YceQ8YqYMc',
-        'irauhITDrsE',
-        'm8uHb5jIGN8',
-        'QRS8MkLhQmM',
-        'WXxV9g7lsFE'
-    ]
-    for vid_id in test_vid_ids:
-        create_mock_html_json(vid_id)
+    pass
 
 
 def create_mock_html_json(vid_id) -> Dict[str, Any]:

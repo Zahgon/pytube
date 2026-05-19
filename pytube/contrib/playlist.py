@@ -34,10 +34,7 @@ class Playlist(Sequence):
 
         :rtype: str
         """
-        if self._playlist_id:
-            return self._playlist_id
-        self._playlist_id = extract.playlist_id(self._input_url)
-        return self._playlist_id
+        pass
 
     @property
     def playlist_url(self):
@@ -45,7 +42,7 @@ class Playlist(Sequence):
 
         :rtype: str
         """
-        return f"https://www.youtube.com/playlist?list={self.playlist_id}"
+        pass
 
     @property
     def html(self):
@@ -53,10 +50,7 @@ class Playlist(Sequence):
 
         :rtype: str
         """
-        if self._html:
-            return self._html
-        self._html = request.get(self.playlist_url)
-        return self._html
+        pass
 
     @property
     def ytcfg(self):
@@ -64,10 +58,7 @@ class Playlist(Sequence):
 
         :rtype: dict
         """
-        if self._ytcfg:
-            return self._ytcfg
-        self._ytcfg = extract.get_ytcfg(self.html)
-        return self._ytcfg
+        pass
 
     @property
     def initial_data(self):
@@ -75,11 +66,7 @@ class Playlist(Sequence):
 
         :rtype: dict
         """
-        if self._initial_data:
-            return self._initial_data
-        else:
-            self._initial_data = extract.initial_data(self.html)
-            return self._initial_data
+        pass
 
     @property
     def sidebar_info(self):
@@ -87,12 +74,7 @@ class Playlist(Sequence):
 
         :rtype: dict
         """
-        if self._sidebar_info:
-            return self._sidebar_info
-        else:
-            self._sidebar_info = self.initial_data['sidebar'][
-                'playlistSidebarRenderer']['items']
-            return self._sidebar_info
+        pass
 
     @property
     def yt_api_key(self):
@@ -100,7 +82,7 @@ class Playlist(Sequence):
 
         :rtype: str
         """
-        return self.ytcfg['INNERTUBE_API_KEY']
+        pass
 
     def _paginate(
         self, until_watch_id: Optional[str] = None
@@ -114,50 +96,7 @@ class Playlist(Sequence):
         :rtype: Iterable[List[str]]
         :returns: Iterable of lists of YouTube watch ids
         """
-        videos_urls, continuation = self._extract_videos(
-            json.dumps(extract.initial_data(self.html))
-        )
-        if until_watch_id:
-            try:
-                trim_index = videos_urls.index(f"/watch?v={until_watch_id}")
-                yield videos_urls[:trim_index]
-                return
-            except ValueError:
-                pass
-        yield videos_urls
-
-        # Extraction from a playlist only returns 100 videos at a time
-        # if self._extract_videos returns a continuation there are more
-        # than 100 songs inside a playlist, so we need to add further requests
-        # to gather all of them
-        if continuation:
-            load_more_url, headers, data = self._build_continuation_url(continuation)
-        else:
-            load_more_url, headers, data = None, None, None
-
-        while load_more_url and headers and data:  # there is an url found
-            logger.debug("load more url: %s", load_more_url)
-            # requesting the next page of videos with the url generated from the
-            # previous page, needs to be a post
-            req = request.post(load_more_url, extra_headers=headers, data=data)
-            # extract up to 100 songs from the page loaded
-            # returns another continuation if more videos are available
-            videos_urls, continuation = self._extract_videos(req)
-            if until_watch_id:
-                try:
-                    trim_index = videos_urls.index(f"/watch?v={until_watch_id}")
-                    yield videos_urls[:trim_index]
-                    return
-                except ValueError:
-                    pass
-            yield videos_urls
-
-            if continuation:
-                load_more_url, headers, data = self._build_continuation_url(
-                    continuation
-                )
-            else:
-                load_more_url, headers, data = None, None, None
+        pass
 
     def _build_continuation_url(self, continuation: str) -> Tuple[str, dict, dict]:
         """Helper method to build the url and headers required to request
@@ -169,28 +108,7 @@ class Playlist(Sequence):
         :returns: Tuple of an url and required headers for the next http
             request
         """
-        return (
-            (
-                # was changed to this format (and post requests)
-                # between 2021.03.02 and 2021.03.03
-                "https://www.youtube.com/youtubei/v1/browse?key="
-                f"{self.yt_api_key}"
-            ),
-            {
-                "X-YouTube-Client-Name": "1",
-                "X-YouTube-Client-Version": "2.20200720.00.02",
-            },
-            # extra data required for post request
-            {
-                "continuation": continuation,
-                "context": {
-                    "client": {
-                        "clientName": "WEB",
-                        "clientVersion": "2.20200720.00.02"
-                    }
-                }
-            }
-        )
+        pass
 
     @staticmethod
     def _extract_videos(raw_json: str) -> Tuple[List[str], Optional[str]]:
@@ -202,62 +120,7 @@ class Playlist(Sequence):
         :returns: Tuple containing a list of up to 100 video watch ids and
             a continuation token, if more videos are available
         """
-        initial_data = json.loads(raw_json)
-        try:
-            # this is the json tree structure, if the json was extracted from
-            # html
-            section_contents = initial_data["contents"][
-                "twoColumnBrowseResultsRenderer"][
-                "tabs"][0]["tabRenderer"]["content"][
-                "sectionListRenderer"]["contents"]
-            try:
-                # Playlist without submenus
-                important_content = section_contents[
-                    0]["itemSectionRenderer"][
-                    "contents"][0]["playlistVideoListRenderer"]
-            except (KeyError, IndexError, TypeError):
-                # Playlist with submenus
-                important_content = section_contents[
-                    1]["itemSectionRenderer"][
-                    "contents"][0]["playlistVideoListRenderer"]
-            videos = important_content["contents"]
-        except (KeyError, IndexError, TypeError):
-            try:
-                # this is the json tree structure, if the json was directly sent
-                # by the server in a continuation response
-                # no longer a list and no longer has the "response" key
-                important_content = initial_data['onResponseReceivedActions'][0][
-                    'appendContinuationItemsAction']['continuationItems']
-                videos = important_content
-            except (KeyError, IndexError, TypeError) as p:
-                logger.info(p)
-                return [], None
-
-        try:
-            continuation = videos[-1]['continuationItemRenderer'][
-                'continuationEndpoint'
-            ]['continuationCommand']['token']
-            videos = videos[:-1]
-        except (KeyError, IndexError):
-            # if there is an error, no continuation is available
-            continuation = None
-
-        # remove duplicates
-        return (
-            uniqueify(
-                list(
-                    # only extract the video ids from the video data
-                    map(
-                        lambda x: (
-                            f"/watch?v="
-                            f"{x['playlistVideoRenderer']['videoId']}"
-                        ),
-                        videos
-                    )
-                ),
-            ),
-            continuation,
-        )
+        pass
 
     def trimmed(self, video_id: str) -> Iterable[str]:
         """Retrieve a list of YouTube video URLs trimmed at the given video ID
@@ -270,17 +133,14 @@ class Playlist(Sequence):
         :returns:
             List of video URLs from the playlist trimmed at the given ID
         """
-        for page in self._paginate(until_watch_id=video_id):
-            yield from (self._video_url(watch_path) for watch_path in page)
+        pass
 
     def url_generator(self):
         """Generator that yields video URLs.
 
         :Yields: Video URLs
         """
-        for page in self._paginate():
-            for video in page:
-                yield self._video_url(video)
+        pass
 
     @property  # type: ignore
     @cache
@@ -290,11 +150,8 @@ class Playlist(Sequence):
         :rtype: List[str]
         :returns: List of video URLs
         """
-        return DeferredGeneratorList(self.url_generator())
+        pass
 
-    def videos_generator(self):
-        for url in self.video_urls:
-            yield YouTube(url)
 
     @property
     def videos(self) -> Iterable[YouTube]:
@@ -303,7 +160,7 @@ class Playlist(Sequence):
         :rtype: List[YouTube]
         :returns: List of YouTube
         """
-        return DeferredGeneratorList(self.videos_generator())
+        pass
 
     def __getitem__(self, i: Union[slice, int]) -> Union[str, List[str]]:
         return self.video_urls[i]
@@ -327,18 +184,7 @@ class Playlist(Sequence):
         :return: Date of last playlist update where possible, else the string provided
         :rtype: datetime.date
         """
-        last_updated_text = self.sidebar_info[0]['playlistSidebarPrimaryInfoRenderer'][
-            'stats'][2]['runs'][1]['text']
-        try:
-            date_components = last_updated_text.split()
-            month = date_components[0]
-            day = date_components[1].strip(',')
-            year = date_components[2]
-            return datetime.strptime(
-                f"{month} {day:0>2} {year}", "%b %d %Y"
-            ).date()
-        except (IndexError, KeyError):
-            return last_updated_text
+        pass
 
     @property
     @cache
@@ -348,13 +194,8 @@ class Playlist(Sequence):
         :return: playlist title (name)
         :rtype: Optional[str]
         """
-        return self.sidebar_info[0]['playlistSidebarPrimaryInfoRenderer'][
-            'title']['runs'][0]['text']
+        pass
 
-    @property
-    def description(self) -> str:
-        return self.sidebar_info[0]['playlistSidebarPrimaryInfoRenderer'][
-            'description']['simpleText']
 
     @property
     def length(self):
@@ -363,10 +204,7 @@ class Playlist(Sequence):
         :return: Playlist video count
         :rtype: int
         """
-        count_text = self.sidebar_info[0]['playlistSidebarPrimaryInfoRenderer'][
-            'stats'][0]['runs'][0]['text']
-        count_text = count_text.replace(',','')
-        return int(count_text)
+        pass
 
     @property
     def views(self):
@@ -375,14 +213,7 @@ class Playlist(Sequence):
         :return: Playlist view count
         :rtype: int
         """
-        # "1,234,567 views"
-        views_text = self.sidebar_info[0]['playlistSidebarPrimaryInfoRenderer'][
-            'stats'][1]['simpleText']
-        # "1,234,567"
-        count_text = views_text.split()[0]
-        # "1234567"
-        count_text = count_text.replace(',', '')
-        return int(count_text)
+        pass
 
     @property
     def owner(self):
@@ -391,8 +222,7 @@ class Playlist(Sequence):
         :return: Playlist owner name.
         :rtype: str
         """
-        return self.sidebar_info[1]['playlistSidebarSecondaryInfoRenderer'][
-            'videoOwner']['videoOwnerRenderer']['title']['runs'][0]['text']
+        pass
 
     @property
     def owner_id(self):
@@ -401,9 +231,7 @@ class Playlist(Sequence):
         :return: Playlist owner's channel ID.
         :rtype: str
         """
-        return self.sidebar_info[1]['playlistSidebarSecondaryInfoRenderer'][
-            'videoOwner']['videoOwnerRenderer']['title']['runs'][0][
-            'navigationEndpoint']['browseEndpoint']['browseId']
+        pass
 
     @property
     def owner_url(self):
@@ -412,8 +240,5 @@ class Playlist(Sequence):
         :return: Playlist owner's channel url.
         :rtype: str
         """
-        return f'https://www.youtube.com/channel/{self.owner_id}'
+        pass
 
-    @staticmethod
-    def _video_url(watch_path: str):
-        return f"https://www.youtube.com{watch_path}"

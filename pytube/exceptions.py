@@ -48,9 +48,6 @@ class VideoUnavailable(PytubeError):
         self.video_id = video_id
         super().__init__(self.error_string)
 
-    @property
-    def error_string(self):
-        return f'{self.video_id} is unavailable'
 
 
 class AgeRestrictedError(VideoUnavailable):
@@ -63,9 +60,6 @@ class AgeRestrictedError(VideoUnavailable):
         self.video_id = video_id
         super().__init__(self.video_id)
 
-    @property
-    def error_string(self):
-        return f"{self.video_id} is age restricted, and can't be accessed without logging in."
 
 
 class LiveStreamError(VideoUnavailable):
@@ -78,9 +72,6 @@ class LiveStreamError(VideoUnavailable):
         self.video_id = video_id
         super().__init__(self.video_id)
 
-    @property
-    def error_string(self):
-        return f'{self.video_id} is streaming live and cannot be loaded'
 
 
 class VideoPrivate(VideoUnavailable):
@@ -92,9 +83,6 @@ class VideoPrivate(VideoUnavailable):
         self.video_id = video_id
         super().__init__(self.video_id)
 
-    @property
-    def error_string(self):
-        return f'{self.video_id} is a private video'
 
 
 class RecordingUnavailable(VideoUnavailable):
@@ -106,9 +94,6 @@ class RecordingUnavailable(VideoUnavailable):
         self.video_id = video_id
         super().__init__(self.video_id)
 
-    @property
-    def error_string(self):
-        return f'{self.video_id} does not have a live stream recording available'
 
 
 class MembersOnly(VideoUnavailable):
@@ -126,9 +111,6 @@ class MembersOnly(VideoUnavailable):
         self.video_id = video_id
         super().__init__(self.video_id)
 
-    @property
-    def error_string(self):
-        return f'{self.video_id} is a members-only video'
 
 
 class VideoRegionBlocked(VideoUnavailable):
@@ -140,6 +122,3 @@ class VideoRegionBlocked(VideoUnavailable):
         self.video_id = video_id
         super().__init__(self.video_id)
 
-    @property
-    def error_string(self):
-        return f'{self.video_id} is not available in your region'
